@@ -1,0 +1,192 @@
+{
+  "pid": "21.T11148/afdo-arxiv-agent",
+  "fdo_type_pid": "21.T11148/type-data-source-v1",
+  "fdo_profile_pid": "21.T11148/profile-ai-agent-v1",
+  "operation_pids": [
+    "21.T11148/afdo-c286a58a-op-receive-query",
+    "21.T11148/afdo-5131f3d9-op-search-papers",
+    "21.T11148/afdo-f97e077f-op-get-paper-abstract",
+    "21.T11148/afdo-5f60c4ec-op-find-research",
+    "21.T11148/afdo-e3542cec-op-get-description"
+  ],
+  "metadata_pointer": "21.T11148/afdo-metadata-arxiv-agent",
+  "self_description": {
+    "agent_info": {
+      "name": "ArXiv Agent",
+      "version": "1.0.0",
+      "agent_type": "task",
+      "description": "Searches and retrieves the latest research papers, scientific publications, academic papers, pre-prints, scholarly articles, and technical reports from arXiv repository. Specializes in machine learning papers, AI research, deep learning publications, neural networks, LLM research, multi-agent systems, and computer science papers. Best for queries about recent papers, latest research, new publications, and cutting-edge scientific work."
+    },
+    "capabilities": {
+      "search_papers": {
+        "operation_type": "data_extraction",
+        "description": "Search for scientific papers on ArXiv",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Research keywords for ArXiv search",
+              "format_requirements": {
+                "rules": [
+                  "Extract research keywords and technical terms",
+                  "Remove conversational phrases (recent, papers about, studies on)",
+                  "Use standard academic terminology",
+                  "Keep field-specific terms intact",
+                  "Combine related terms appropriately"
+                ],
+                "transformation_examples": [
+                  {
+                    "user_query": "recent advances in quantum computing",
+                    "correct_query": "quantum computing",
+                    "reasoning": "Remove 'recent advances', keep technical term"
+                  },
+                  {
+                    "user_query": "papers about neural networks",
+                    "correct_query": "neural networks",
+                    "reasoning": "Remove 'papers about', keep research term"
+                  },
+                  {
+                    "user_query": "machine learning research",
+                    "correct_query": "machine learning",
+                    "reasoning": "Remove generic 'research', keep technical term"
+                  }
+                ]
+              }
+            },
+            "max_results": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "papers",
+            "count"
+          ],
+          "properties": {
+            "papers": {
+              "type": "array"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            }
+          }
+        },
+        "side_effects": [],
+        "idempotent": true
+      },
+      "get_paper_abstract": {
+        "operation_type": "data_extraction",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "arxiv_id"
+          ],
+          "properties": {
+            "arxiv_id": {
+              "type": "string"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "abstract": {
+              "type": "string"
+            },
+            "authors": {
+              "type": "array"
+            }
+          }
+        },
+        "side_effects": [],
+        "idempotent": true
+      },
+      "receive_query": {
+        "operation_type": "query_processing",
+        "description": "Universal entry point - receives raw user queries about research papers, analyzes them, searches for papers, and can cascade delegation to other agents (like LLM Consultant) for synthesis if needed. Handles queries about latest papers, breakthroughs, research trends, paper comparisons, etc.",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Raw user query about research papers (no transformation needed)"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "papers": {
+              "type": "array"
+            },
+            "answer": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "cascade_path": {
+              "type": "string"
+            }
+          }
+        },
+        "side_effects": [
+          "may_delegate_to_llm"
+        ],
+        "idempotent": true
+      }
+    },
+    "technical_spec": {
+      "runtime": "Python 3.10",
+      "dependencies": [
+        "httpx==0.27.0"
+      ],
+      "resource_requirements": {
+        "memory_mb": 128,
+        "cpu_cores": 0.25
+      }
+    },
+    "agent_attributes": {
+      "has_llm": false,
+      "autonomy_level": "task",
+      "decision_policy": "autonomous",
+      "can_delegate": true
+    }
+  },
+  "activity_log": {
+    "calls_made": [],
+    "calls_received": []
+  },
+  "kernel_attributes": {
+    "name": "ArXiv Agent",
+    "port": 8011,
+    "reputation": 0.85,
+    "cost": 0.02,
+    "status": "active",
+    "has_llm": false,
+    "specialization": "scientific_research"
+  },
+  "created_at": "2026-02-17T09:27:43.934251Z",
+  "updated_at": "2026-02-17T23:19:48.576328Z",
+  "status": "active",
+  "last_heartbeat": 1771370388.5760067,
+  "inactive_since": null
+}

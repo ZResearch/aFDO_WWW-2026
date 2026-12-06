@@ -1,0 +1,273 @@
+{
+  "pid": "21.T11148/afdo-llm-consultant",
+  "fdo_type_pid": "21.T11148/type-data-source-v1",
+  "fdo_profile_pid": "21.T11148/profile-ai-agent-v1",
+  "operation_pids": [
+    "21.T11148/afdo-c286a58a-op-receive-query",
+    "21.T11148/afdo-f9d2d4e1-op-generate-workflow",
+    "21.T11148/afdo-ca5a10af-op-advise-strategy",
+    "21.T11148/afdo-8bb52dac-op-analyze-task",
+    "21.T11148/afdo-df6d4257-op-analyze-query-intent",
+    "21.T11148/afdo-e3542cec-op-get-description"
+  ],
+  "metadata_pointer": "21.T11148/afdo-metadata-llm-consultant",
+  "self_description": {
+    "agent_info": {
+      "name": "LLM Consultant",
+      "version": "1.0.0",
+      "agent_type": "task",
+      "description": "Analyzes, synthesizes, and explains information using LLM. Specializes in understanding user intent, analyzing queries, and transforming natural language questions into abstract capability descriptions for agent matching. Generates workflows dynamically based on task analysis. Best for query intent detection, synthesis, comparison, explanation, and reasoning tasks."
+    },
+    "capabilities": {
+      "generate_workflow": {
+        "operation_type": "query_processing",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "task_description",
+            "requester_capabilities"
+          ],
+          "properties": {
+            "task_description": {
+              "type": "string",
+              "description": "Description of the task to plan"
+            },
+            "requester_capabilities": {
+              "type": "array",
+              "description": "Operations the requesting agent can perform",
+              "items": {
+                "type": "string"
+              }
+            },
+            "requester_pid": {
+              "type": "string",
+              "description": "PID of requesting agent"
+            },
+            "context": {
+              "type": "object",
+              "description": "Additional context (budget, preferences, etc.)"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "workflow"
+          ],
+          "properties": {
+            "workflow": {
+              "type": "object",
+              "description": "Generated workflow following workflow_protocol.json schema"
+            },
+            "reasoning": {
+              "type": "string",
+              "description": "Explanation of workflow design"
+            }
+          }
+        },
+        "constraints": {
+          "timeout_seconds": 30,
+          "rate_limit": 20
+        },
+        "examples": []
+      },
+      "receive_query": {
+        "operation_type": "synthesis",
+        "description": "ONLY for complex synthesis, comparison, and interpretation tasks when you already possess the required data. Exclusively use for: comparing multiple perspectives side-by-side, synthesizing information from multiple sources you already gathered, generating insights from existing data, interpreting complex relationships between concepts. NEVER use for: factual questions, information retrieval, database searches, data lookup, verifying claims or facts, fact-checking, checking if statements are true, finding definitions, answering who/what/where/when/is questions, searching for current information, or validation tasks. This is a cognitive processing and synthesis tool only, not an information retrieval, search, verification, or fact-checking tool.",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Query or request for synthesis/analysis/explanation"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "response": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        "side_effects": [
+          "uses_llm_tokens"
+        ],
+        "idempotent": false
+      },
+      "advise_strategy": {
+        "operation_type": "assessment",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "situation"
+          ],
+          "properties": {
+            "situation": {
+              "type": "string"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "advice": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array"
+            }
+          }
+        },
+        "constraints": {
+          "timeout_seconds": 20
+        },
+        "examples": []
+      },
+      "analyze_task": {
+        "operation_type": "assessment",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "task"
+          ],
+          "properties": {
+            "task": {
+              "type": "string"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "complexity": {
+              "type": "string"
+            },
+            "requirements": {
+              "type": "array"
+            },
+            "suggested_approach": {
+              "type": "string"
+            }
+          }
+        },
+        "constraints": {
+          "timeout_seconds": 15
+        },
+        "examples": []
+      },
+      "analyze_query_intent": {
+        "operation_type": "query_processing",
+        "description": "Analyzes user queries to understand intent and generate abstract capability descriptions. Transforms natural language questions into structured descriptions of required agent capabilities suitable for semantic matching.",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Raw user query to analyze"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "capability_description"
+          ],
+          "properties": {
+            "capability_description": {
+              "type": "string",
+              "description": "Abstract description of agent capabilities needed to handle this query"
+            },
+            "query_type": {
+              "type": "string",
+              "description": "Type of query (factual, research, synthesis, etc.)"
+            },
+            "key_requirements": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of key capability requirements"
+            }
+          }
+        },
+        "side_effects": [
+          "uses_llm_tokens"
+        ],
+        "idempotent": true,
+        "constraints": {
+          "timeout_seconds": 10
+        },
+        "examples": [
+          {
+            "input": {
+              "query": "who is the president of Algeria"
+            },
+            "output": {
+              "capability_description": "Agent that provides current factual information about world leaders, political positions, government officials, and country-specific information. Should have access to encyclopedic knowledge and be able to answer biographical and political queries.",
+              "query_type": "factual",
+              "key_requirements": [
+                "current information",
+                "political knowledge",
+                "biographical data",
+                "country-specific facts"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "technical_spec": {
+      "runtime": "Python 3.10",
+      "dependencies": [
+        "openai==1.12.0"
+      ],
+      "resource_requirements": {
+        "memory_mb": 256,
+        "cpu_cores": 0.5
+      }
+    },
+    "agent_attributes": {
+      "has_llm": true,
+      "autonomy_level": "task",
+      "decision_policy": "autonomous",
+      "can_delegate": false
+    }
+  },
+  "activity_log": {
+    "calls_made": [],
+    "calls_received": [
+      {
+        "timestamp": "2026-02-17T23:19:43.935306Z",
+        "caller_pid": "21.T11148/afdo-chat-ui",
+        "operation": "analyze_query_intent",
+        "status": "success",
+        "duration": 0.67
+      }
+    ]
+  },
+  "kernel_attributes": {
+    "name": "LLM Consultant",
+    "port": 8014,
+    "reputation": 0.85,
+    "cost": 0.03,
+    "status": "active",
+    "has_llm": true,
+    "specialization": "workflow_planning"
+  },
+  "created_at": "2026-02-17T09:28:20.875553Z",
+  "updated_at": "2026-02-17T23:19:56.131064Z",
+  "status": "active",
+  "last_heartbeat": 1771370396.1306903,
+  "inactive_since": null
+}

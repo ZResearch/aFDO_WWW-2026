@@ -1,0 +1,167 @@
+{
+  "description": "25 evaluation queries (five per type) and 3 failover runs. PDFs are public arXiv papers, passed by URL.",
+  "queries": [
+    {
+      "id": "R1",
+      "type": "single_retrieval",
+      "query": "What is the Semantic Web?"
+    },
+    {
+      "id": "R2",
+      "type": "single_retrieval",
+      "query": "Give me a short summary of the Wikipedia article on the Handle System."
+    },
+    {
+      "id": "R3",
+      "type": "single_retrieval",
+      "query": "Find recent arXiv papers on retrieval-augmented generation."
+    },
+    {
+      "id": "R4",
+      "type": "single_retrieval",
+      "query": "What is the Contract Net Protocol?"
+    },
+    {
+      "id": "R5",
+      "type": "single_retrieval",
+      "query": "Search arXiv for papers about FAIR digital objects."
+    },
+    {
+      "id": "P1",
+      "type": "pdf_summary",
+      "query": "Summarise https://arxiv.org/pdf/1706.03762"
+    },
+    {
+      "id": "P2",
+      "type": "pdf_summary",
+      "query": "Summarise https://arxiv.org/pdf/1810.04805"
+    },
+    {
+      "id": "P3",
+      "type": "pdf_summary",
+      "query": "Summarise https://arxiv.org/pdf/2308.08155"
+    },
+    {
+      "id": "P4",
+      "type": "pdf_summary",
+      "query": "Summarise https://arxiv.org/pdf/2303.17760"
+    },
+    {
+      "id": "P5",
+      "type": "pdf_summary",
+      "query": "Summarise https://arxiv.org/pdf/2210.03629"
+    },
+    {
+      "id": "S1",
+      "type": "summary_related",
+      "query": "Summarise https://arxiv.org/pdf/2308.00352 and find related papers"
+    },
+    {
+      "id": "S2",
+      "type": "summary_related",
+      "query": "Summarise https://arxiv.org/pdf/2302.04761 and find related papers"
+    },
+    {
+      "id": "S3",
+      "type": "summary_related",
+      "query": "Summarise https://arxiv.org/pdf/2304.03442 and find related papers"
+    },
+    {
+      "id": "S4",
+      "type": "summary_related",
+      "query": "Summarise https://arxiv.org/pdf/2201.11903 and find related papers"
+    },
+    {
+      "id": "S5",
+      "type": "summary_related",
+      "query": "Summarise https://arxiv.org/pdf/2106.09685 and find related papers"
+    },
+    {
+      "id": "W1",
+      "type": "wikipedia_arxiv",
+      "query": "What is federated learning, and what are recent arXiv papers on it?"
+    },
+    {
+      "id": "W2",
+      "type": "wikipedia_arxiv",
+      "query": "Explain knowledge graphs and list recent arXiv research on knowledge graph completion."
+    },
+    {
+      "id": "W3",
+      "type": "wikipedia_arxiv",
+      "query": "What is a multi-agent system, and which recent arXiv papers study LLM-based multi-agent systems?"
+    },
+    {
+      "id": "W4",
+      "type": "wikipedia_arxiv",
+      "query": "Explain the transformer architecture and find recent arXiv papers on efficient transformers."
+    },
+    {
+      "id": "W5",
+      "type": "wikipedia_arxiv",
+      "query": "What is differential privacy, and what are recent arXiv papers applying it to machine learning?"
+    },
+    {
+      "id": "B1",
+      "type": "book_lookup",
+      "query": "Find the book 'Weaving the Web' by Tim Berners-Lee."
+    },
+    {
+      "id": "B2",
+      "type": "book_lookup",
+      "query": "Who wrote 'Artificial Intelligence: A Modern Approach'?"
+    },
+    {
+      "id": "B3",
+      "type": "book_lookup",
+      "query": "Find books by Michael Wooldridge about multi-agent systems."
+    },
+    {
+      "id": "B4",
+      "type": "book_lookup",
+      "query": "Find the book 'Goedel, Escher, Bach'."
+    },
+    {
+      "id": "B5",
+      "type": "book_lookup",
+      "query": "Which books has Tim Berners-Lee written?"
+    }
+  ],
+  "failover_runs": [
+    {
+      "id": "F1",
+      "query": "Summarise https://arxiv.org/pdf/2005.11401",
+      "stop_operation": "summarize",
+      "kill": "the LLM service that produced the summary in the baseline run (the other LLM service offers the same operation); restarted after the run"
+    },
+    {
+      "id": "F2",
+      "query": "Summarise https://arxiv.org/pdf/1301.3781",
+      "stop_operation": "summarize",
+      "kill": "the LLM service that produced the summary in the baseline run (the other LLM service offers the same operation); restarted after the run"
+    },
+    {
+      "id": "F3",
+      "query": "Summarise https://arxiv.org/pdf/2203.02155",
+      "stop_operation": "summarize",
+      "kill": "the LLM service that produced the summary in the baseline run (the other LLM service offers the same operation); restarted after the run"
+    }
+  ],
+  "failover_runs_without_substitute": [
+    {
+      "id": "N1",
+      "query": "Find recent arXiv papers on graph neural networks.",
+      "kill": "depth-1 answering aFDO (no alternative provider); left down"
+    },
+    {
+      "id": "N2",
+      "query": "Find the book 'Weaving the Web' by Tim Berners-Lee.",
+      "kill": "depth-1 answering aFDO (no alternative provider); left down"
+    },
+    {
+      "id": "N3",
+      "query": "What is the Semantic Web?",
+      "kill": "depth-1 answering aFDO (no alternative provider); left down"
+    }
+  ]
+}

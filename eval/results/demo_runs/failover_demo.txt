@@ -1,0 +1,23 @@
+# scripts/failover_demo.py (default --via analyzer), working tree of commit 0847fcd + failover_demo.py change, LLM_UNIQUE_REQUESTS=1, 2026-11-15T21:41:29Z
+Ranked providers of summarize
+  LLM Service B                score 0.797 (sim 0.956, rep 0.800, cost 0.167)
+  LLM Service A                score 0.728 (sim 0.980, rep 0.800, cost 1.000)
+
+Top-ranked provider: LLM Service B (21.T11148/afdo-llm-service-b), reputation 0.800
+Stopped LLM Service B (process 107, port 8008); the registry still lists it as active.
+
+Query: Summarise the paper at https://arxiv.org/pdf/1706.03762
+Sent to: Paper Analyzer
+Answered in 5.1 s
+
+ #  delegator -> delegee                                 operation              depth      time  status
+-----------------------------------------------------------------------------------------------------------------
+ 1  Paper Analyzer -> PDF Parser Agent                   extract_text               1   1309 ms  success
+ 2  Paper Analyzer -> LLM Service B                      summarize                  1     21 ms  failed (failover)
+      ! ConnectError: All connection attempts failed
+ 3  Paper Analyzer -> LLM Service A                      summarize                  1   3421 ms  success  [deepseek-ai/DeepSeek-V4.1-Flash]
+
+Reputation of LLM Service B: 0.800 -> 0.240 (failed operations: 1)
+
+Answer (first 400 chars):
+The paper introduces the Transformer, a new sequence-transduction architecture based entirely on attention mechanisms, eliminating recurrence and convolution. It uses stacked encoder and decoder layers with multi-head self-attention, position-wise feed-forward networks, residual connections, and layer normalization. Scaled dot-product attention and multi-head attention allow the model to capture d

@@ -1,0 +1,14 @@
+# Live registration of the Crossref agent, commit 0847fcd, 2026-11-15T21:39:12Z
+# Query sent after starting agents/crossref_agent/crossref_agent.py (not started by start_system.sh)
+Answer: Found 5 records:
+
+1. **Semantic Matching of Web Services Capabilities** (2002)
+   DOI: 10.1007/3-540-48005-6_26  Massimo Paolucci, Takahiro Kawamura, Terry R. Payne
+
+2. **Context-based Matching for Semantic Web Services** (2011)
+   DOI: 10.1007/978-1-4419-8465-4_5  Brahim Medjahed, Athman Bouguettaya
+
+3. **Matching And Mapping For Semantic Web Processes** (n.d.)
+   DOI: 10.1007/978-0-387-34685-4_9
+Chat UI -> LLM Consultant analyze_query_intent depth 1 1728 ms success
+Chat UI -> Crossref Agent receive_query depth 1 447 ms success

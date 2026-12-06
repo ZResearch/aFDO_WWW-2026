@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>aFDO Research Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ── Header ─────────────────────────────────────────── */
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 1.125rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header .subtitle {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.error { background: #ef4444; animation: none; }
+
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+        .monitor-link {
+            padding: 0.375rem 0.875rem;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 0.375rem;
+            color: white;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .monitor-link:hover { background: rgba(255,255,255,0.25); }
+
+        /* ── Chat container ──────────────────────────────────── */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+
+        /* ── Messages ────────────────────────────────────────── */
+        .message {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        .message.user { flex-direction: row-reverse; }
+
+        .message-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .message.user      .message-avatar { background: linear-gradient(135deg,#3b82f6,#2563eb); color: white; }
+        .message.assistant .message-avatar { background: #f1f5f9; color: #475569; }
+        .message.system    .message-avatar { background: #fef3c7; color: #92400e; }
+
+        .message-content {
+            max-width: 68%;
+            padding: 0.875rem 1.125rem;
+            border-radius: 0.625rem;
+            font-size: 0.875rem;
+            line-height: 1.7;
+        }
+
+        .message.user      .message-content { background: linear-gradient(135deg,#3b82f6,#2563eb); color: white; }
+        .message.assistant .message-content { background: #f8fafc; color: #1e293b; border: 1px solid #e2e8f0; }
+        .message.system    .message-content { background: #fffbeb; color: #78350f; border: 1px solid #fde68a; max-width: 100%; font-size: 0.8rem; }
+
+        .message-meta {
+            margin-top: 0.625rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.72rem;
+            color: #64748b;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .message-meta span strong { color: #475569; }
+
+        .view-trace-btn {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.3rem 0.75rem;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 0.375rem;
+            color: #2563eb;
+            font-size: 0.72rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .view-trace-btn:hover { background: #dbeafe; border-color: #93c5fd; }
+
+        /* ── Example queries ─────────────────────────────────── */
+        .example-queries {
+            padding: 0.6rem 2rem;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            gap: 0.625rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .example-section {
+            display: flex;
+            gap: 0.375rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .example-section + .example-section {
+            padding-left: 0.625rem;
+            border-left: 1px solid #e2e8f0;
+        }
+
+        .example-btn {
+            padding: 0.3rem 0.7rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 0.72rem;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .example-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #2563eb; }
+
+        /* ── Loading ─────────────────────────────────────────── */
+        .loading-bar {
+            display: none;
+            padding: 0.5rem 2rem;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.78rem;
+            color: #64748b;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .loading-bar.active { display: flex; }
+
+        .loading-spinner {
+            width: 13px;
+            height: 13px;
+            border: 2px solid #e1e8ed;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Input ───────────────────────────────────────────── */
+        .input-container {
+            padding: 0.875rem 2rem 1.125rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        #user-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+
+        #send-btn {
+            padding: 0.7rem 1.5rem;
+            background: linear-gradient(135deg,#3b82f6,#2563eb);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        #send-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.35); }
+        #send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── Scrollbar ────────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ── Modal ───────────────────────────────────────────── */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.hidden { display: none; }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            width: 92%;
+            max-width: 960px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg,#1e3a8a,#3b82f6);
+            color: white;
+            padding: 1.125rem 1.5rem;
+            border-radius: 0.75rem 0.75rem 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 { font-size: 1.1rem; font-weight: 600; }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.25rem;
+            opacity: 0.85;
+        }
+
+        .close-btn:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+
+        .modal-body {
+            padding: 1.25rem 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* ── Trace legend ────────────────────────────────────── */
+        .trace-legend {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.125rem;
+        }
+
+        .trace-legend-query {
+            font-size: 0.875rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .trace-legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            align-items: center;
+            color: #64748b;
+            font-size: 0.75rem;
+            margin-bottom: 0.375rem;
+        }
+
+        .trace-legend-summary {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-top: 0.375rem;
+        }
+
+        /* ── Trace step ──────────────────────────────────────── */
+        .trace-step {
+            border-left: 3px solid var(--step-color, #e2e8f0);
+            padding: 0.7rem 0.875rem 0.7rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0 0.4rem 0.4rem 0;
+            background: #fafafa;
+            position: relative;
+        }
+
+        .trace-step::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 1rem;
+            width: 11px;
+            height: 11px;
+            background: var(--step-color, #e2e8f0);
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px var(--step-color, #cbd5e1);
+        }
+
+        .trace-step.is-registry { background: rgba(249,115,22,0.04); }
+        .trace-step.is-return   { background: rgba(100,116,139,0.04); }
+
+        .trace-step-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Badges */
+        .trace-badge {
+            display: inline-block;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.2rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            line-height: 1.6;
+        }
+
+        .badge-origin   { background:rgba(59,130,246,0.12);  color:#1d4ed8; border:1px solid rgba(59,130,246,0.3); }
+        .badge-registry { background:rgba(249,115,22,0.12);  color:#c2410c; border:1px solid rgba(249,115,22,0.35); }
+        .badge-l1       { background:rgba(16,185,129,0.12);  color:#065f46; border:1px solid rgba(16,185,129,0.3); }
+        .badge-l2       { background:rgba(139,92,246,0.12);  color:#5b21b6; border:1px solid rgba(139,92,246,0.3); }
+        .badge-l3       { background:rgba(245,158,11,0.12);  color:#92400e; border:1px solid rgba(245,158,11,0.3); }
+        .badge-l4       { background:rgba(236,72,153,0.12);  color:#9d174d; border:1px solid rgba(236,72,153,0.3); }
+        .badge-return   { background:rgba(100,116,139,0.12); color:#475569; border:1px solid rgba(100,116,139,0.35); }
+        .badge-parallel { background:rgba(251,191,36,0.18);  color:#92400e; border:1px solid rgba(245,158,11,0.45); }
+
+        .trace-step-num  { font-size: 0.68rem; color: #94a3b8; font-weight: 600; }
+        .trace-agent     { font-weight: 700; font-size: 0.85rem; color: var(--step-color,#334155); }
+        .trace-sep       { color: #cbd5e1; }
+        .trace-operation {
+            font-family: 'SFMono-Regular',Consolas,monospace;
+            font-size: 0.75rem;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.2rem;
+            border: 1px solid #e2e8f0;
+        }
+        .trace-timing    { margin-left: auto; font-size: 0.68rem; color: #94a3b8; }
+        .trace-action    { font-size: 0.78rem; color: #64748b; margin-bottom: 0.2rem; }
+        .trace-io        { font-size: 0.72rem; color: #94a3b8; line-height: 1.5; }
+        .trace-io-label  { font-weight: 600; color: #64748b; }
+        .trace-delegate  { font-size: 0.72rem; color: #3b82f6; margin-top: 0.2rem; }
+        .trace-delegate.return-path { color: #10b981; }
+
+        /* Parallel group in trace */
+        .parallel-group {
+            border: 1px solid rgba(245,158,11,0.35);
+            border-radius: 0.5rem;
+            margin-bottom: 0.625rem;
+            overflow: hidden;
+            background: rgba(251,191,36,0.03);
+        }
+        .parallel-group-header {
+            padding: 0.35rem 0.875rem;
+            background: rgba(245,158,11,0.08);
+            font-size: 0.72rem;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-bottom: 1px solid rgba(245,158,11,0.2);
+        }
+        .parallel-group-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+        }
+        .parallel-group-steps .trace-step {
+            margin-bottom: 0;
+            border-radius: 0;
+            border-right: 1px solid rgba(245,158,11,0.15);
+        }
+        .parallel-group-steps .trace-step:last-child { border-right: none; }
+        /* ── Delegation trace table (per answer) ─────────────── */
+        .hop-summary { margin-top: 0.6rem; font-size: 0.72rem; color: #475569; }
+        .hop-table { width: 100%; margin-top: 0.35rem; border-collapse: collapse; font-size: 0.72rem; }
+        .hop-table th { text-align: left; color: #64748b; font-weight: 600; border-bottom: 1px solid #e2e8f0; padding: 0.2rem 0.35rem; }
+        .hop-table td { padding: 0.2rem 0.35rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        .hop-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .hop-status { font-weight: 600; white-space: nowrap; }
+        .hop-status.success { color: #059669; }
+        .hop-status.failed, .hop-status.invalid_output { color: #dc2626; }
+        .hop-status.empty_response, .hop-status.refused { color: #d97706; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div>
+                <h1>Autonomous FAIR Digital Objects Research Assistant</h1>
+                <p class="subtitle">Policy-Driven Agent Delegation System</p>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="status-text">Connecting…</span>
+                </div>
+                <a id="monitor-link" href="http://localhost:8000/monitor" target="_blank" class="monitor-link">Monitor Dashboard →</a>
+            </div>
+        </header>
+
+        <main class="chat-container">
+            <div class="messages" id="chat-area">
+                <div class="message system">
+                    <div class="message-avatar">i</div>
+                    <div class="message-content">
+                        <strong>Connected to the aFDO network</strong><br><br>
+                        Multiple autonomous FAIR Digital Object agents collaborate to answer your research queries. Agents discover each other through the registry and delegate peer-to-peer; the delegation table under each answer shows who called whom. Enter your question below or select an example.
+                    </div>
+                </div>
+            </div>
+
+            <div class="example-queries">
+                <div class="example-section">
+                    <button class="example-btn" data-query="Find recent papers on graph neural networks">Single retrieval</button>
+                    <button class="example-btn" data-query="Find the book Thinking, Fast and Slow">Book lookup</button>
+                    <button class="example-btn" data-query="What is retrieval-augmented generation and what does recent research say about it?">Wikipedia + arXiv</button>
+                </div>
+                <div class="example-section">
+                    <button class="example-btn" data-query="Summarise https://arxiv.org/pdf/1706.03762">PDF summary</button>
+                    <button class="example-btn" data-query="Summarise https://arxiv.org/pdf/1706.03762 and find related papers">Summary + related papers (two-step delegation)</button>
+                </div>
+            </div>
+
+            <div class="loading-bar" id="loading">
+                <div class="loading-spinner"></div>
+                <span>Processing request through agent network…</span>
+            </div>
+
+            <div class="input-container">
+                <input type="text" id="user-input" placeholder="Enter your research query…" autocomplete="off">
+                <button id="send-btn">Send</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Execution Trace Modal -->
+    <div id="traceModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Execution Trace</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="traceModalBody">Loading trace…</div>
+        </div>
+    </div>
+
+    <script>
+    /* ── DOM refs ─────────────────────────────────────────────── */
+    const chatArea     = document.getElementById('chat-area');
+    const userInput    = document.getElementById('user-input');
+    const sendBtn      = document.getElementById('send-btn');
+    const loadingBar   = document.getElementById('loading');
+    const traceModal   = document.getElementById('traceModal');
+    const traceBody    = document.getElementById('traceModalBody');
+    const statusDot    = document.getElementById('status-dot');
+    const statusText   = document.getElementById('status-text');
+
+    let lastTraceFile  = null;
+    // Registry monitor runs on port 8000 of the same host
+    const monitorLink = document.getElementById('monitor-link');
+    if (monitorLink) monitorLink.href = `${location.protocol}//${location.hostname}:8000/monitor`;
+
+    /* ── Connection check ─────────────────────────────────────── */
+    fetch('/')
+        .then(r => r.json())
+        .then(d => {
+            statusText.textContent = 'Connected to ' + (d.name || 'aFDO Marketplace');
+        })
+        .catch(() => {
+            statusDot.classList.add('error');
+            statusText.textContent = 'Connection failed';
+        });
+
+    /* ── Modal ────────────────────────────────────────────────── */
+    document.getElementById('close-modal').addEventListener('click', () => traceModal.classList.add('hidden'));
+    traceModal.addEventListener('click', e => { if (e.target === traceModal) traceModal.classList.add('hidden'); });
+
+    /* ── Example buttons ─────────────────────────────────────── */
+    document.querySelectorAll('.example-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            userInput.value = btn.dataset.query;
+            submitQuery();
+        });
+    });
+
+    /* ── Form submit ─────────────────────────────────────────── */
+    document.addEventListener('keypress', e => {
+        if (e.key === 'Enter' && document.activeElement === userInput) submitQuery();
+    });
+    sendBtn.addEventListener('click', submitQuery);
+
+    async function submitQuery() {
+        const message = userInput.value.trim();
+        if (!message || sendBtn.disabled) return;
+
+        addMessage(message, 'user');
+        userInput.value = '';
+        sendBtn.disabled = true;
+        loadingBar.classList.add('active');
+
+        try {
+            const response = await fetch('/doip/extend/receive_user_input', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    protocol_version: '2.0',
+                    authentication: { caller_pid: 'web-user' },
+                    parameters: { message }
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                const data      = result.data;
+                const reply     = data.response || data.message || data.final_result || 'Processing complete.';
+                const traceData = data._trace || null;
+                addMessage(reply, 'assistant', traceData, data._hops || [], data._lookups || []);
+            } else {
+                addMessage('An error occurred while processing your request. Please try again.', 'system');
+            }
+        } catch (err) {
+            addMessage('Connection error. Please verify that all required agents are running.', 'system');
+        } finally {
+            loadingBar.classList.remove('active');
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    /* ── Add message ─────────────────────────────────────────── */
+    /* ── Delegation hops table: who delegated to whom, operation, time, status ── */
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderHops(hops, lookups) {
+        const wrap = document.createElement('div');
+        const sorted = [...hops].sort((a, b) => (a.started_at || 0) - (b.started_at || 0));
+        const maxDepth  = sorted.reduce((m, h) => Math.max(m, h.depth || 0), 0);
+        const failovers = sorted.filter(h => h.failed_over).length;
+        const lookupMs  = lookups.reduce((s, l) => s + (l.duration_ms || 0), 0);
+
+        const summary = document.createElement('div');
+        summary.className = 'hop-summary';
+        summary.innerHTML = `<strong>Delegation trace:</strong> ${sorted.length} delegations · max depth ${maxDepth} · `
+            + `${failovers} failover${failovers === 1 ? '' : 's'} · registry lookups ${lookups.length} (${Math.round(lookupMs)} ms)`;
+        wrap.appendChild(summary);
+
+        const table = document.createElement('table');
+        table.className = 'hop-table';
+        table.innerHTML = '<thead><tr><th>#</th><th>Delegator → Delegee</th><th>Operation</th>'
+            + '<th>Depth</th><th>Time</th><th>Status</th></tr></thead>';
+        const body = document.createElement('tbody');
+        sorted.forEach((h, i) => {
+            const tr = document.createElement('tr');
+            const indent = '&nbsp;&nbsp;'.repeat(Math.max((h.depth || 1) - 1, 0) * 2);
+            const status = h.status || 'unknown';
+            const title = h.error ? ` title="${escapeHtml(h.error)}"` : '';
+            tr.innerHTML = `<td class="num">${i + 1}</td>`
+                + `<td>${indent}${escapeHtml(h.from)} → <strong>${escapeHtml(h.to)}</strong></td>`
+                + `<td><code>${escapeHtml(h.operation)}</code>${h.model ? `<br><small>${escapeHtml(h.model)}</small>` : ''}</td>`
+                + `<td class="num">${h.depth ?? ''}</td>`
+                + `<td class="num">${h.duration_ms != null ? h.duration_ms + ' ms' : ''}</td>`
+                + `<td><span class="hop-status ${escapeHtml(status)}"${title}>${escapeHtml(status)}${h.failed_over ? ' → failover' : ''}</span></td>`;
+            body.appendChild(tr);
+        });
+        table.appendChild(body);
+        wrap.appendChild(table);
+        return wrap;
+    }
+
+    function addMessage(content, type, traceData = null, hops = [], lookups = []) {
+        const div = document.createElement('div');
+        div.className = `message ${type}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = type === 'user' ? 'U' : type === 'assistant' ? 'A' : 'i';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.innerHTML = content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+        if (hops && hops.length > 0) {
+            contentDiv.appendChild(renderHops(hops, lookups));
+        }
+
+        if (traceData && traceData.summary) {
+            const s = traceData.summary;
+            const agents   = s.agents_involved || [];
+            const duration = s.total_duration_ms || 0;
+            const cost     = s.total_cost || 0;
+
+            const meta = document.createElement('div');
+            meta.className = 'message-meta';
+            meta.innerHTML = `
+                <span><strong>Duration:</strong> ${duration}ms</span>
+                <span><strong>Cost:</strong> $${cost.toFixed(4)}</span>
+                <span><strong>Agents:</strong> ${agents.length}</span>
+            `;
+            contentDiv.appendChild(meta);
+
+            if (traceData.trace_file) {
+                const btn = document.createElement('button');
+                btn.className = 'view-trace-btn';
+                btn.textContent = 'View Execution Trace';
+                btn.addEventListener('click', () => openTrace(traceData.trace_file));
+                contentDiv.appendChild(btn);
+            }
+        }
+
+        div.appendChild(avatar);
+        div.appendChild(contentDiv);
+        chatArea.appendChild(div);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    /* ── Open trace modal ─────────────────────────────────────── */
+    function openTrace(traceFile) {
+        const fileName = traceFile.split('/').pop();
+        lastTraceFile  = fileName;
+        traceModal.classList.remove('hidden');
+        traceBody.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:2rem;">Loading trace…</p>';
+
+        fetch(`/trace/${fileName}`)
+            .then(r => r.json())
+            .then(renderTrace)
+            .catch(err => {
+                traceBody.innerHTML = `<p style="color:#dc2626;">Failed to load trace: ${err.message}</p>`;
+            });
+    }
+
+    /* ── Flatten trace tree → flat step list with _level ────────── */
+    function flattenTrace(traceObj, level = 0) {
+        const steps      = [];
+        const events     = traceObj.events     || [];
+        const children   = traceObj.child_traces || [];
+
+        events.forEach(event => {
+            steps.push({ ...event, _level: level });
+
+            if (event.delegated_to && children.length > 0) {
+                const child = children.find(ct =>
+                    (ct.summary?.agents_involved || []).includes(event.delegated_to)
+                );
+                if (child) steps.push(...flattenTrace(child, level + 1));
+            }
+        });
+
+        return steps;
+    }
+
+    /* ── Badge + color for a flattened step ─────────────────────── */
+    const LEVEL_COLORS  = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4', '#84cc16'];
+    const LEVEL_LABELS  = ['ORIGIN', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+    const BADGE_CLASSES = ['badge-origin', 'badge-l1', 'badge-l2', 'badge-l3', 'badge-l4', 'badge-l4', 'badge-l4'];
+
+    function stepBadge(step) {
+        const name = (step.agent_name || '').toLowerCase();
+        const type = (step.action_type || '').toLowerCase();
+        const op   = (step.operation  || '').toLowerCase();
+        if (name.includes('registry') || type === 'discovery' || type === 'discover')
+            return { text: 'REGISTRY', cls: 'badge-registry' };
+        if (op.includes('format') || op.includes('display') || type === 'return')
+            return { text: 'RETURN', cls: 'badge-return' };
+        return {
+            text: LEVEL_LABELS[step._level]  || `L${step._level}`,
+            cls:  BADGE_CLASSES[step._level] || 'badge-l4'
+        };
+    }
+
+    function stepColor(step) {
+        const name = (step.agent_name || '').toLowerCase();
+        const type = (step.action_type || '').toLowerCase();
+        const op   = (step.operation  || '').toLowerCase();
+        if (name.includes('registry') || type === 'discovery' || type === 'discover') return '#f97316';
+        if (op.includes('format') || op.includes('display') || type === 'return')     return '#64748b';
+        return LEVEL_COLORS[step._level] || LEVEL_COLORS[LEVEL_COLORS.length - 1];
+    }
+
+    function truncate(str, n) {
+        if (!str) return '';
+        const s = typeof str === 'object' ? JSON.stringify(str) : String(str);
+        return s.length > n ? s.substring(0, n) + '…' : s;
+    }
+
+    /* ── Render a single step div ───────────────────────────────── */
+    function renderStepEl(step, globalIndex, total) {
+        const badge  = stepBadge(step);
+        const color  = stepColor(step);
+        const isReg  = badge.cls === 'badge-registry';
+        const isRet  = badge.cls === 'badge-return';
+
+        const el = document.createElement('div');
+        el.className = `trace-step${isReg ? ' is-registry' : ''}${isRet ? ' is-return' : ''}`;
+        el.style.setProperty('--step-color', color);
+        if (!isRet) el.style.marginLeft = `${step._level * 1.5}rem`;
+
+        const duration = step.duration_ms != null ? `${step.duration_ms}ms` : '';
+        const cost     = step.cost         != null ? `$${step.cost.toFixed(4)}` : '';
+        const timing   = [duration, cost].filter(Boolean).join(' · ');
+
+        const inputStr  = truncate(step.input_data,  140);
+        const outputStr = truncate(step.output_data, 140);
+        const notes     = step.notes || '';
+        const delTo     = step.delegated_to;
+
+        el.innerHTML = `
+            <div class="trace-step-row">
+                <span class="trace-badge ${badge.cls}">${badge.text}</span>
+                <span class="trace-step-num">#${globalIndex + 1}</span>
+                <span class="trace-agent">${step.agent_name || '—'}</span>
+                <span class="trace-sep">→</span>
+                <code class="trace-operation">${step.operation || step.action_type || '—'}</code>
+                ${timing ? `<span class="trace-timing">${timing}</span>` : ''}
+            </div>
+            ${notes ? `<div class="trace-action">${notes}</div>` : ''}
+            <div class="trace-io">
+                ${inputStr  ? `<span class="trace-io-label">In:</span> ${inputStr}` : ''}
+                ${outputStr ? `<br><span class="trace-io-label">Out:</span> ${outputStr}` : ''}
+            </div>
+            ${delTo && !isRet ? `<div class="trace-delegate">→ Delegates to: <strong>${delTo}</strong></div>` : ''}
+            ${delTo &&  isRet ? `<div class="trace-delegate return-path">↑ Returns result to: <strong>${delTo}</strong></div>` : ''}
+        `;
+        return el;
+    }
+
+    /* ── Detect & group parallel steps (same timestamp) ─────────── */
+    function groupSteps(steps) {
+        const groups = [];
+        let i = 0;
+        while (i < steps.length) {
+            const step = steps[i];
+            const ts   = step.timestamp;
+
+            // Find consecutive steps with same timestamp at same level
+            if (ts) {
+                let j = i;
+                while (j < steps.length && steps[j].timestamp === ts && steps[j]._level === step._level) j++;
+                if (j - i > 1) {
+                    groups.push({ type: 'parallel', steps: steps.slice(i, j), startIdx: i });
+                    i = j;
+                    continue;
+                }
+            }
+
+            groups.push({ type: 'single', step, idx: i });
+            i++;
+        }
+        return groups;
+    }
+
+    /* ── Render trace into modal ─────────────────────────────────── */
+    function renderTrace(trace) {
+        const summary  = trace.summary || {};
+        const steps    = flattenTrace(trace);
+        const query    = summary.user_query     || '—';
+        const duration = summary.total_duration_ms || 0;
+        const cost     = summary.total_cost     || 0;
+        const agents   = summary.agents_involved || [];
+
+        traceBody.innerHTML = '';
+
+        // Legend / summary header
+        const legend = document.createElement('div');
+        legend.className = 'trace-legend';
+        legend.innerHTML = `
+            <div class="trace-legend-query">Query: <em>${query}</em></div>
+            <div class="trace-legend-items">
+                <span class="trace-badge badge-origin">ORIGIN</span> initial call &nbsp;
+                <span class="trace-badge badge-registry">REGISTRY</span> agent discovery &nbsp;
+                <span class="trace-badge badge-l1">L1</span>
+                <span class="trace-badge badge-l2">L2</span>
+                <span class="trace-badge badge-l3">L3</span>
+                <span class="trace-badge badge-l4">L4+</span> delegation levels &nbsp;
+                <span class="trace-badge badge-return">RETURN</span> result path &nbsp;
+                <span class="trace-badge badge-parallel">PARALLEL</span> concurrent
+            </div>
+            <div class="trace-legend-summary">
+                ${steps.length} steps &nbsp;&middot;&nbsp;
+                ${agents.length} agents &nbsp;&middot;&nbsp;
+                ${duration}ms &nbsp;&middot;&nbsp;
+                $${cost.toFixed(4)}
+            </div>
+        `;
+        traceBody.appendChild(legend);
+
+        // Render steps, grouping parallel ones
+        const grouped = groupSteps(steps);
+        grouped.forEach(group => {
+            if (group.type === 'parallel') {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'parallel-group';
+
+                const header = document.createElement('div');
+                header.className = 'parallel-group-header';
+                header.innerHTML = `<span class="trace-badge badge-parallel">PARALLEL</span> ${group.steps.length} agents executing simultaneously`;
+                wrapper.appendChild(header);
+
+                const inner = document.createElement('div');
+                inner.className = 'parallel-group-steps';
+                group.steps.forEach((s, k) => {
+                    inner.appendChild(renderStepEl(s, group.startIdx + k, steps.length));
+                });
+                wrapper.appendChild(inner);
+                traceBody.appendChild(wrapper);
+            } else {
+                traceBody.appendChild(renderStepEl(group.step, group.idx, steps.length));
+            }
+        });
+    }
+
+    userInput.focus();
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "pid": "21.T11148/afdo-metadata-chat-ui",
+  "associated_fdo": "21.T11148/afdo-chat-ui",
+  "content": {
+    "description": "Intelligent dispatcher with workflow planning and budget management",
+    "version": "2.0.0",
+    "interface_type": "web_ui",
+    "capabilities": {
+      "display_message": "Display message to user",
+      "receive_user_input": "Receive, interpret, plan, and execute user requests",
+      "estimate_workflow_cost": "Estimate cost before execution",
+      "execute_workflow": "Execute planned workflows with budget tracking"
+    },
+    "marketplace_features": {
+      "query_interpretation": true,
+      "workflow_planning": true,
+      "cost_estimation": true,
+      "budget_management": true,
+      "policy_based_selection": true
+    },
+    "ui_endpoint": "http://localhost:8001",
+    "llm_capable": true,
+    "llm_model": "mistral:7b",
+    "schema_version": "1.0.0",
+    "provenance": {
+      "creation_method": "automated_registration",
+      "framework": "aFDO_marketplace_v1.0",
+      "registration_timestamp": "2026-02-17T09:28:14.003209Z",
+      "framework_version": "1.0.0"
+    },
+    "technical_details": {
+      "port": 8001,
+      "base_url": "http://localhost:8001",
+      "operations_count": 5,
+      "has_marketplace_features": true,
+      "has_llm": true,
+      "base_cost": 0.0
+    },
+    "semantic_links": [
+      {
+        "relation": "implements",
+        "target": "21.T11148/profile-ai-agent-v1"
+      },
+      {
+        "relation": "type_of",
+        "target": "21.T11148/type-user-interface-v1"
+      },
+      {
+        "relation": "registered_in",
+        "target": "21.T11148/registry-system-001"
+      }
+    ],
+    "compliance": {
+      "FDO_compliant": true,
+      "FAIR_enabled": true,
+      "DOIP_protocol": "2.0",
+      "supports_marketplace": true
+    },
+    "discovery": {
+      "operations": [
+        "display_message",
+        "receive_user_input",
+        "estimate_workflow_cost",
+        "execute_workflow",
+        "get_description"
+      ],
+      "specialization": null,
+      "reputation": 0.85
+    }
+  },
+  "created_at": "2026-02-17T09:28:14.003218Z",
+  "updated_at": "2026-02-17T09:28:14.003219Z",
+  "schema_version": "1.0.0",
+  "created_by": "21.T11148/afdo-chat-ui",
+  "provenance": {
+    "registration_method": "self_registration",
+    "framework": "aFDO_marketplace_v1.0"
+  },
+  "semantic_links": [
+    {
+      "relation": "describes",
+      "target": "21.T11148/afdo-chat-ui"
+    }
+  ],
+  "license": "research-use"
+}

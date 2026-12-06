@@ -1,0 +1,29 @@
+id,judgement,note
+R1,correct,Wikipedia summary of the Semantic Web
+R2,failed,routed to Open Library instead of Wikipedia; unrelated book
+R3,correct,five arXiv papers on retrieval-augmented generation
+R4,correct,Wikipedia article found via the search fallback
+R5,partial,1 of 5 arXiv results is about FAIR digital objects
+P1,correct,accurate summary
+P2,correct,accurate summary
+P3,correct,accurate summary
+P4,correct,accurate summary
+P5,correct,accurate summary
+S1,failed,routed to the arXiv agent; no summary and unrelated papers
+S2,partial,accurate summary; related-paper search returned mostly unrelated papers
+S3,failed,routed to the arXiv agent; no summary and unrelated papers
+S4,correct,accurate summary and relevant related papers
+S5,partial,accurate summary; garbled PDF title produced off-topic related papers
+W1,partial,arXiv papers plus LLM synthesis; no Wikipedia
+W2,partial,arXiv papers plus LLM synthesis; no Wikipedia
+W3,failed,answered by the LLM Consultant without retrieval; cited papers are fabricated
+W4,partial,arXiv papers plus LLM synthesis; no Wikipedia
+W5,partial,arXiv papers plus LLM synthesis; no Wikipedia
+B1,correct,correct book and author
+B2,failed,routed to Wikipedia; wrong article
+B3,correct,books by Michael Wooldridge incl. An Introduction to MultiAgent Systems
+B4,correct,correct book
+B5,correct,books by Tim Berners-Lee
+F1,failed,arXiv agent stopped; failover to Paper Analyzer which refused (no URL); no other arXiv provider
+F2,failed,Open Library stopped; Wikipedia took over but returned the World Wide Web article
+F3,partial,Wikipedia stopped (arXiv and Open Library still stopped from F1/F2); after two failovers the LLM Consultant answered correctly but without a source

@@ -1,0 +1,150 @@
+{
+  "pid": "21.T11148/afdo-open-library-agent",
+  "fdo_type_pid": "21.T11148/type-data-source-v1",
+  "fdo_profile_pid": "21.T11148/profile-ai-agent-v1",
+  "operation_pids": [
+    "21.T11148/afdo-d133b451-op-search-books",
+    "21.T11148/afdo-3dc65c90-op-get-book-info",
+    "21.T11148/afdo-2bc0ec5d-op-find-references",
+    "21.T11148/afdo-e3542cec-op-get-description"
+  ],
+  "metadata_pointer": "21.T11148/afdo-metadata-open-library-agent",
+  "self_description": {
+    "agent_info": {
+      "name": "Open Library Agent",
+      "version": "1.0.0",
+      "agent_type": "task",
+      "description": "Searches books from Open Library"
+    },
+    "capabilities": {
+      "search_books": {
+        "operation_type": "data_extraction",
+        "description": "Search for books",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Book title, author, or subject",
+              "format_requirements": {
+                "rules": [
+                  "Extract book title, author name, or subject",
+                  "Remove conversational words (books about, find me)",
+                  "Preserve exact titles and author names",
+                  "For subjects, use broad categories"
+                ],
+                "transformation_examples": [
+                  {
+                    "user_query": "books about coffee",
+                    "correct_query": "coffee",
+                    "reasoning": "Remove 'books about', keep subject"
+                  },
+                  {
+                    "user_query": "1984 by George Orwell",
+                    "correct_query": "1984 Orwell",
+                    "reasoning": "Keep title and author, remove 'by'"
+                  },
+                  {
+                    "user_query": "find me books by Asimov",
+                    "correct_query": "Asimov",
+                    "reasoning": "Extract author name only"
+                  }
+                ]
+              }
+            },
+            "limit": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "books",
+            "count"
+          ],
+          "properties": {
+            "books": {
+              "type": "array"
+            },
+            "count": {
+              "type": "integer"
+            }
+          }
+        },
+        "side_effects": [],
+        "idempotent": true
+      },
+      "get_book_info": {
+        "operation_type": "data_extraction",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "work_id"
+          ],
+          "properties": {
+            "work_id": {
+              "type": "string"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "subjects": {
+              "type": "array"
+            }
+          }
+        },
+        "side_effects": [],
+        "idempotent": true
+      }
+    },
+    "technical_spec": {
+      "runtime": "Python 3.10",
+      "dependencies": [
+        "httpx==0.27.0"
+      ],
+      "resource_requirements": {
+        "memory_mb": 128,
+        "cpu_cores": 0.25
+      }
+    },
+    "agent_attributes": {
+      "has_llm": false,
+      "autonomy_level": "task",
+      "decision_policy": "autonomous",
+      "can_delegate": true
+    }
+  },
+  "activity_log": {
+    "calls_made": [],
+    "calls_received": []
+  },
+  "kernel_attributes": {
+    "name": "Open Library Agent",
+    "port": 8012,
+    "reputation": 0.85,
+    "cost": 0.01,
+    "status": "active",
+    "has_llm": false,
+    "specialization": "books_references"
+  },
+  "created_at": "2026-02-17T09:27:50.910280Z",
+  "updated_at": "2026-02-17T23:19:54.568867Z",
+  "status": "active",
+  "last_heartbeat": 1771370394.5685754,
+  "inactive_since": null
+}

@@ -1,0 +1,72 @@
+{
+  "pid": "21.T11148/afdo-metadata-llm-consultant",
+  "associated_fdo": "21.T11148/afdo-llm-consultant",
+  "content": {
+    "description": "Generates workflows dynamically based on task analysis",
+    "version": "1.0.0",
+    "agent_role": "consultant",
+    "workflow_generation": "dynamic",
+    "schema_version": "1.0.0",
+    "provenance": {
+      "creation_method": "automated_registration",
+      "framework": "aFDO_marketplace_v1.0",
+      "registration_timestamp": "2026-02-17T09:28:20.858160Z",
+      "framework_version": "1.0.0"
+    },
+    "technical_details": {
+      "port": 8014,
+      "base_url": "http://localhost:8014",
+      "operations_count": 6,
+      "has_marketplace_features": true,
+      "has_llm": true,
+      "base_cost": 0.03
+    },
+    "semantic_links": [
+      {
+        "relation": "implements",
+        "target": "21.T11148/profile-ai-agent-v1"
+      },
+      {
+        "relation": "type_of",
+        "target": "21.T11148/type-data-source-v1"
+      },
+      {
+        "relation": "registered_in",
+        "target": "21.T11148/registry-system-001"
+      }
+    ],
+    "compliance": {
+      "FDO_compliant": true,
+      "FAIR_enabled": true,
+      "DOIP_protocol": "2.0",
+      "supports_marketplace": true
+    },
+    "discovery": {
+      "operations": [
+        "receive_query",
+        "generate_workflow",
+        "advise_strategy",
+        "analyze_task",
+        "analyze_query_intent",
+        "get_description"
+      ],
+      "specialization": "workflow_planning",
+      "reputation": 0.85
+    }
+  },
+  "created_at": "2026-02-17T09:28:20.858169Z",
+  "updated_at": "2026-02-17T09:28:20.858171Z",
+  "schema_version": "1.0.0",
+  "created_by": "21.T11148/afdo-llm-consultant",
+  "provenance": {
+    "registration_method": "self_registration",
+    "framework": "aFDO_marketplace_v1.0"
+  },
+  "semantic_links": [
+    {
+      "relation": "describes",
+      "target": "21.T11148/afdo-llm-consultant"
+    }
+  ],
+  "license": "research-use"
+}

@@ -1,0 +1,200 @@
+{
+  "policy_id": "paper_analyzer_policy",
+  "policy_version": "1.0.0",
+  "description": "Policy for Paper Analyzer - autonomous composite agent for research paper analysis",
+  "default_action": "collaborate",
+  "rules": [
+    {
+      "rule_id": "rule_00_summarise_pdf_and_related",
+      "description": "Summarise a PDF given by URL; find related papers if asked. Every step is delegated to an agent found in the registry.",
+      "priority": 12,
+      "conditions": {
+        "operation": [
+          "receive_query"
+        ],
+        "query_has_url": true
+      },
+      "action": {
+        "type": "sequence",
+        "reasoning": "I coordinate: text extraction, summarisation and literature search are capabilities of other agents, discovered at run time.",
+        "parameters": {
+          "steps": [
+            {
+              "name": "step1_extract_text",
+              "action": "semantic_discovery",
+              "capability_query": "Extract the full text of a PDF document given a URL to the PDF file",
+              "call_operation": "extract_text",
+              "input": {
+                "pdf_url": "${url}",
+                "max_chars": 12000
+              },
+              "output_variable": "document"
+            },
+            {
+              "name": "step2_summarise",
+              "action": "semantic_discovery",
+              "capability_query": "Summarize a long text, such as a scientific paper, into a short summary",
+              "call_operation": "summarize",
+              "input": {
+                "text": "${document.text}",
+                "max_length": 150
+              },
+              "output_variable": "summary"
+            },
+            {
+              "name": "step3_related_papers",
+              "action": "semantic_discovery",
+              "condition": {
+                "query_pattern": "related|similar|other papers|further reading"
+              },
+              "capability_query": "Search for scientific papers on arXiv about a topic",
+              "call_operation": "search_papers",
+              "input": {
+                "query": "${document.title}",
+                "max_results": 5,
+                "related_to_title": true
+              },
+              "output_variable": "related",
+              "optional": true,
+              "on_failure_output": {
+                "papers": []
+              }
+            },
+            {
+              "name": "step4_compose",
+              "action": "compose",
+              "output": {
+                "title": "${document.title}",
+                "summary": "${summary.summary}",
+                "related_papers": "${related.papers}",
+                "source_url": "${url}",
+                "notes": "${step_notes}"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "rule_id": "rule_00b_refuse_without_url",
+      "description": "Without a link to a paper or PDF there is nothing to summarise: refuse, so the delegator tries another aFDO",
+      "priority": 12,
+      "conditions": {
+        "operation": [
+          "receive_query"
+        ],
+        "query_has_url": false
+      },
+      "action": {
+        "type": "refuse",
+        "reasoning": "This aFDO summarises a paper given by its URL; the request contains no URL"
+      }
+    },
+    {
+      "rule_id": "rule_01_simple_extraction",
+      "description": "Simple extractions I can do with my LLM",
+      "priority": 10,
+      "conditions": {
+        "operation": [
+          "extract_key_findings"
+        ],
+        "has_capability": true,
+        "complexity": "simple"
+      },
+      "action": {
+        "type": "handle_alone",
+        "reasoning": "Key findings extraction is within my LLM capabilities"
+      }
+    },
+    {
+      "rule_id": "rule_02_full_analysis_complex",
+      "description": "Full paper analysis requires multiple services",
+      "priority": 9,
+      "conditions": {
+        "operation": [
+          "analyze_paper",
+          "analyze_paper_budget"
+        ],
+        "complexity": "complex"
+      },
+      "action": {
+        "type": "collaborate",
+        "reasoning": "Full analysis requires PDF parsing, FAIR assessment, and synthesis",
+        "parameters": {
+          "discovery_strategy": "comprehensive",
+          "planning_mode": "adaptive",
+          "cost_optimization": true,
+          "required_services": [
+            "pdf_parser",
+            "fair_assessor",
+            "llm_endpoint"
+          ]
+        }
+      }
+    },
+    {
+      "rule_id": "rule_03_methodology_assessment",
+      "description": "Methodology assessment with optional helper",
+      "priority": 8,
+      "conditions": {
+        "operation": [
+          "assess_methodology"
+        ],
+        "complexity": "moderate"
+      },
+      "action": {
+        "type": "collaborate",
+        "reasoning": "May need domain-specific helpers for methodology assessment",
+        "parameters": {
+          "discovery_strategy": "targeted",
+          "planning_mode": "simple"
+        }
+      }
+    },
+    {
+      "rule_id": "rule_04_reproducibility_check",
+      "description": "Reproducibility checking requires FAIR assessor",
+      "priority": 7,
+      "conditions": {
+        "operation": [
+          "check_reproducibility"
+        ]
+      },
+      "action": {
+        "type": "query_registry_for_helper",
+        "reasoning": "Reproducibility checking best done by FAIR assessor",
+        "parameters": {
+          "registry_query": {
+            "operations": [
+              "assess_fair_compliance",
+              "check_reproducibility"
+            ]
+          },
+          "selection_criteria": "balanced"
+        },
+        "fallback": {
+          "type": "handle_alone",
+          "parameters": {
+            "warning": "No FAIR assessor available, using basic LLM check"
+          }
+        }
+      }
+    },
+    {
+      "rule_id": "rule_05_budget_sufficient",
+      "description": "Sufficient budget - balanced approach",
+      "priority": 5,
+      "conditions": {
+        "budget_threshold": 0.5
+      },
+      "action": {
+        "type": "collaborate",
+        "reasoning": "Sufficient budget available - use balanced approach",
+        "parameters": {
+          "discovery_strategy": "comprehensive",
+          "selection_criteria": "balanced"
+        }
+      }
+    }
+  ]
+}

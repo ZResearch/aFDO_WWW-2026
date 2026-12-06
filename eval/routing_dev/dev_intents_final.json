@@ -1,0 +1,147 @@
+[
+ {
+  "query": "What is the Dublin Core metadata standard?",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic"
+ },
+ {
+  "query": "Who was Alan Turing?",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic"
+ },
+ {
+  "query": "Tell me what Wikipedia says about the Digital Object Identifier.",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic from Wikipedia"
+ },
+ {
+  "query": "Explain what an ontology is in computer science.",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic"
+ },
+ {
+  "query": "When was the World Wide Web Consortium founded?",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic"
+ },
+ {
+  "query": "What is SPARQL?",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic"
+ },
+ {
+  "query": "Look up linked data on Wikipedia.",
+  "expect": "Wikipedia",
+  "intent": "Encyclopedia summary of a topic from Wikipedia"
+ },
+ {
+  "query": "Find arXiv preprints on large language model agents.",
+  "expect": "ArXiv",
+  "intent": "List of recent research papers on a topic from arXiv"
+ },
+ {
+  "query": "List recent papers about knowledge graph embeddings.",
+  "expect": "ArXiv",
+  "intent": "List of recent research papers on a topic"
+ },
+ {
+  "query": "Search for research papers on federated learning privacy.",
+  "expect": "ArXiv",
+  "intent": "List of recent research papers on a topic"
+ },
+ {
+  "query": "Any new preprints on diffusion models for images?",
+  "expect": "ArXiv",
+  "intent": "List of recent research papers on a topic"
+ },
+ {
+  "query": "Show me arXiv work on semantic web services.",
+  "expect": "ArXiv",
+  "intent": "List of recent research papers on a topic from arXiv"
+ },
+ {
+  "query": "Summarize the PDF at https://arxiv.org/pdf/2005.14165",
+  "expect": "Paper Analyzer",
+  "intent": "Summary of the paper or PDF at the given URL"
+ },
+ {
+  "query": "Give me a summary of https://arxiv.org/abs/1901.02860",
+  "expect": "Paper Analyzer",
+  "intent": "Summary of the paper or PDF at the given URL"
+ },
+ {
+  "query": "Read https://arxiv.org/pdf/2312.10997 and tell me what it is about",
+  "expect": "Paper Analyzer",
+  "intent": "Summary of the paper or PDF at the given URL"
+ },
+ {
+  "query": "Summarize https://arxiv.org/pdf/2104.09864 and list related work",
+  "expect": "Paper Analyzer",
+  "intent": "Summary of the paper or PDF at the given URL and related papers"
+ },
+ {
+  "query": "What does the paper at https://arxiv.org/pdf/2402.01030 propose, and which papers are related?",
+  "expect": "Paper Analyzer",
+  "intent": "Summary of the paper or PDF at the given URL and related papers"
+ },
+ {
+  "query": "What is zero-shot learning and what does recent research say about it?",
+  "expect": "Fact Checker",
+  "intent": "Definition of a topic together with recent research papers on it"
+ },
+ {
+  "query": "Define explainable AI and summarise current arXiv research on it.",
+  "expect": "Fact Checker",
+  "intent": "Definition of a topic together with recent research papers on it from arXiv"
+ },
+ {
+  "query": "What are digital twins, and what are the latest papers on them?",
+  "expect": "Fact Checker",
+  "intent": "Definition of a topic together with recent research papers on it"
+ },
+ {
+  "query": "Is it true that the Semantic Web was proposed by Tim Berners-Lee?",
+  "expect": "Fact Checker",
+  "intent": "Verification of a claim"
+ },
+ {
+  "query": "Explain reinforcement learning from human feedback and point me to recent studies.",
+  "expect": "Fact Checker",
+  "intent": "Definition of a topic together with recent research papers on it"
+ },
+ {
+  "query": "Find the book 'The Structure of Scientific Revolutions'.",
+  "expect": "Open Library",
+  "intent": "Book catalogue search for a book or author"
+ },
+ {
+  "query": "Who is the author of the book 'Semantic Web for the Working Ontologist'?",
+  "expect": "Open Library",
+  "intent": "Book catalogue search for an author"
+ },
+ {
+  "query": "Books by Stuart Russell",
+  "expect": "Open Library",
+  "intent": "Book catalogue search for an author"
+ },
+ {
+  "query": "Recommend books on information retrieval.",
+  "expect": "Open Library",
+  "intent": "Book catalogue search for a book or author"
+ },
+ {
+  "query": "Which books did Douglas Hofstadter write?",
+  "expect": "Open Library",
+  "intent": "Book catalogue search for an author"
+ },
+ {
+  "query": "Compare the pros and cons of RDF and property graphs.",
+  "expect": "LLM Consultant",
+  "intent": "Comparison of two technologies"
+ },
+ {
+  "query": "Write a short comparison of REST and GraphQL.",
+  "expect": "LLM Consultant",
+  "intent": "Comparison of two technologies"
+ }
+]

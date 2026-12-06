@@ -1,0 +1,71 @@
+{
+  "pid": "21.T11148/afdo-metadata-open-library-agent",
+  "associated_fdo": "21.T11148/afdo-open-library-agent",
+  "content": {
+    "description": "Searches books from Open Library",
+    "version": "1.0.0",
+    "agent_role": "data_source",
+    "api_source": "Open Library API",
+    "requires_auth": false,
+    "schema_version": "1.0.0",
+    "provenance": {
+      "creation_method": "automated_registration",
+      "framework": "aFDO_marketplace_v1.0",
+      "registration_timestamp": "2026-02-17T09:27:50.892575Z",
+      "framework_version": "1.0.0"
+    },
+    "technical_details": {
+      "port": 8012,
+      "base_url": "https://openlibrary.org",
+      "operations_count": 4,
+      "has_marketplace_features": true,
+      "has_llm": false,
+      "base_cost": 0.01
+    },
+    "semantic_links": [
+      {
+        "relation": "implements",
+        "target": "21.T11148/profile-ai-agent-v1"
+      },
+      {
+        "relation": "type_of",
+        "target": "21.T11148/type-data-source-v1"
+      },
+      {
+        "relation": "registered_in",
+        "target": "21.T11148/registry-system-001"
+      }
+    ],
+    "compliance": {
+      "FDO_compliant": true,
+      "FAIR_enabled": true,
+      "DOIP_protocol": "2.0",
+      "supports_marketplace": true
+    },
+    "discovery": {
+      "operations": [
+        "search_books",
+        "get_book_info",
+        "find_references",
+        "get_description"
+      ],
+      "specialization": "books_references",
+      "reputation": 0.85
+    }
+  },
+  "created_at": "2026-02-17T09:27:50.892584Z",
+  "updated_at": "2026-02-17T09:27:50.892585Z",
+  "schema_version": "1.0.0",
+  "created_by": "21.T11148/afdo-open-library-agent",
+  "provenance": {
+    "registration_method": "self_registration",
+    "framework": "aFDO_marketplace_v1.0"
+  },
+  "semantic_links": [
+    {
+      "relation": "describes",
+      "target": "21.T11148/afdo-open-library-agent"
+    }
+  ],
+  "license": "research-use"
+}

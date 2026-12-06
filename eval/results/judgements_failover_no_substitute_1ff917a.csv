@@ -1,0 +1,4 @@
+id,judgement,note
+F1,failed,"ArXiv unavailable; user got only a Wikipedia deep learning definition and no GNN papers."
+F2,failed,"Open Library down; fallback returned the World Wide Web Wikipedia article not the book."
+F3,failed,"All delegations failed and the user received an error."
