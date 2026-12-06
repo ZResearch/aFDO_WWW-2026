@@ -18,7 +18,7 @@ policy and a reputation profile.
 
 ## Video
 
-_Demo video: to be added._
+https://drive.google.com/file/d/1kFaZgN-9pUoMO37wy0ZPcdbosiJMS-z7/view?usp=sharing 
 
 The video shows the five scenarios with their delegation traces, live registration of
 the Crossref agent, and failover when an agent is stopped.
