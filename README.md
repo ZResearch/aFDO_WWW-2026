@@ -23,6 +23,13 @@ https://drive.google.com/file/d/1kFaZgN-9pUoMO37wy0ZPcdbosiJMS-z7/view?usp=shari
 The video shows the five scenarios with their delegation traces, live registration of
 the Crossref agent, and failover when an agent is stopped.
 
+
+## Running Demo
+
+https://www2026.zeyd.boukhers.com/ 
+
+> **🔑 Password:** The title of **Section 4 (line 270)** in the submitted manuscript, written entirely in **lowercase and without spaces**.
+
 ---
 
 ## Quick start
