@@ -26,10 +26,14 @@ the Crossref agent, and failover when an agent is stopped.
 
 ## Running Demo
 
-https://www2026.zeyd.boukhers.com/ 
+The live demo is available at: https://www2026.zeyd.boukhers.com/
+
+| Path | Description |
+|------|-------------|
+| [`/`](https://www2026.zeyd.boukhers.com/) or [`/chat/ui`](https://www2026.zeyd.boukhers.com/chat/ui) | Chat interface |
+| [`/monitor/`](https://www2026.zeyd.boukhers.com/monitor/) | Registry monitor |
 
 > **🔑 Password:** The title of **Section 4 (line 270)** in the submitted manuscript, written entirely in **lowercase and without spaces**.
-
 ---
 
 ## Quick start
